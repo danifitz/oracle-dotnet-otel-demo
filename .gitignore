@@ -1,0 +1,76 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.userprefs
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Build outputs
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+
+# Test results
+[Tt]est[Rr]esult*/
+*.trx
+*.coveragexml
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Secrets - NEVER commit these!
+**/appsettings.*.json
+!**/appsettings.json
+!**/appsettings.Development.json
+*.pem
+*.key
+wallet/
+oracle_wallet/
+scripts/build-and-push.sh
+
+# Terraform
+**/*.tfstate
+**/*.tfstate.*
+**/.terraform/
+**/.terraform.lock.hcl
+**/terraform.tfvars
+**/*.auto.tfvars
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Kubernetes secrets (use templates instead)
+k8s/secret.yaml
+k8s/grafana/values.yaml
+
+# Environment files
+.env
+.env.*
+*.env
+

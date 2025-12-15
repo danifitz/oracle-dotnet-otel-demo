@@ -1,0 +1,105 @@
+# OpenTelemetry Operator for Kubernetes
+#
+# The OpenTelemetry Operator manages:
+# - OpenTelemetry Collectors
+# - Auto-instrumentation injection for applications
+#
+# Installation options:
+#
+# Option 1: Using Helm (recommended)
+#   helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts
+#   helm repo update
+#   helm install opentelemetry-operator open-telemetry/opentelemetry-operator \
+#     --namespace opentelemetry-operator-system \
+#     --create-namespace \
+#     --set admissionWebhooks.certManager.enabled=true \
+#     --set manager.image.tag=0.114.0
+#
+# Option 2: Apply CRDs and operator manifest directly
+#   kubectl apply -f https://github.com/open-telemetry/opentelemetry-operator/releases/download/v0.114.0/opentelemetry-operator.yaml
+#
+# Wait for operator to be ready:
+#   kubectl wait --for=condition=Available deployment/opentelemetry-operator-controller-manager \
+#     -n opentelemetry-operator-system --timeout=300s
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: otel-operator-install-instructions
+  namespace: opentelemetry-operator-system
+  labels:
+    app.kubernetes.io/name: opentelemetry-operator
+    app.kubernetes.io/part-of: opentelemetry-stack
+data:
+  install.sh: |
+    #!/bin/bash
+    set -e
+    
+    # Ensure cert-manager is ready first
+    echo "Checking cert-manager is ready..."
+    kubectl wait --for=condition=Available deployment/cert-manager -n cert-manager --timeout=300s
+    kubectl wait --for=condition=Available deployment/cert-manager-webhook -n cert-manager --timeout=300s
+    
+    # Add Helm repo and install OpenTelemetry Operator
+    echo "Installing OpenTelemetry Operator via Helm..."
+    helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts
+    helm repo update
+    
+    helm upgrade --install opentelemetry-operator open-telemetry/opentelemetry-operator \
+      --namespace opentelemetry-operator-system \
+      --create-namespace \
+      --set admissionWebhooks.certManager.enabled=true \
+      --set manager.image.tag=0.114.0 \
+      --wait
+    
+    echo "OpenTelemetry Operator installed successfully!"
+
+---
+# Helm values for OpenTelemetry Operator
+# Save this as values.yaml and use with:
+#   helm install opentelemetry-operator open-telemetry/opentelemetry-operator -f values.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: otel-operator-helm-values
+  namespace: opentelemetry-operator-system
+  labels:
+    app.kubernetes.io/name: opentelemetry-operator
+    app.kubernetes.io/part-of: opentelemetry-stack
+data:
+  values.yaml: |
+    # OpenTelemetry Operator Helm Values
+    
+    # Manager configuration
+    manager:
+      image:
+        repository: ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator
+        tag: 0.114.0
+      resources:
+        limits:
+          cpu: 200m
+          memory: 256Mi
+        requests:
+          cpu: 100m
+          memory: 128Mi
+    
+    # Admission webhooks configuration
+    admissionWebhooks:
+      certManager:
+        enabled: true
+        issuerRef: {}
+      autoGenerateCert:
+        enabled: false
+    
+    # Kube RBAC Proxy for metrics
+    kubeRBACProxy:
+      enabled: true
+      image:
+        repository: gcr.io/kubebuilder/kube-rbac-proxy
+        tag: v0.13.1
+    
+    # Leader election
+    manager.leaderElection:
+      enabled: true
+

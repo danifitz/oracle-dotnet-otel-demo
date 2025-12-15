@@ -1,0 +1,59 @@
+# cert-manager v1.16.2 - Latest stable release
+# This file contains the cert-manager CRDs and controller deployment
+# 
+# cert-manager is required for the OpenTelemetry Operator's admission webhooks
+# to function properly with TLS certificates.
+#
+# To install cert-manager, you can either:
+# 1. Apply this file directly (includes all CRDs and resources)
+# 2. Use the official installation command below
+#
+# Official installation command (recommended):
+#   kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.16.2/cert-manager.yaml
+#
+# Or using Helm:
+#   helm repo add jetstack https://charts.jetstack.io
+#   helm repo update
+#   helm install cert-manager jetstack/cert-manager \
+#     --namespace cert-manager \
+#     --create-namespace \
+#     --version v1.16.2 \
+#     --set crds.enabled=true
+#
+# Wait for cert-manager to be ready:
+#   kubectl wait --for=condition=Available deployment/cert-manager -n cert-manager --timeout=300s
+#   kubectl wait --for=condition=Available deployment/cert-manager-webhook -n cert-manager --timeout=300s
+#   kubectl wait --for=condition=Available deployment/cert-manager-cainjector -n cert-manager --timeout=300s
+
+---
+# This is a placeholder that references the official cert-manager manifest.
+# In production, download and include the full manifest or use Helm.
+#
+# The full cert-manager manifest is ~7000 lines and includes:
+# - CustomResourceDefinitions (Certificate, Issuer, ClusterIssuer, etc.)
+# - ServiceAccounts, Roles, RoleBindings, ClusterRoles, ClusterRoleBindings
+# - Deployments for cert-manager, cainjector, and webhook
+# - Services for the webhook
+# - ValidatingWebhookConfiguration and MutatingWebhookConfiguration
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cert-manager-install-instructions
+  namespace: cert-manager
+  labels:
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/part-of: opentelemetry-stack
+data:
+  install.sh: |
+    #!/bin/bash
+    # Install cert-manager v1.16.2
+    kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.16.2/cert-manager.yaml
+    
+    # Wait for cert-manager to be ready
+    echo "Waiting for cert-manager deployments to be ready..."
+    kubectl wait --for=condition=Available deployment/cert-manager -n cert-manager --timeout=300s
+    kubectl wait --for=condition=Available deployment/cert-manager-webhook -n cert-manager --timeout=300s
+    kubectl wait --for=condition=Available deployment/cert-manager-cainjector -n cert-manager --timeout=300s
+    echo "cert-manager is ready!"
+

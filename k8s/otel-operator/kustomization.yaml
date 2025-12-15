@@ -1,0 +1,29 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Note: This kustomization only includes resources that can be applied directly.
+# cert-manager and the OpenTelemetry Operator should be installed via Helm or 
+# the official manifests before applying this kustomization.
+#
+# Installation order:
+# 1. Install cert-manager:
+#    kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.16.2/cert-manager.yaml
+#    kubectl wait --for=condition=Available deployment/cert-manager -n cert-manager --timeout=300s
+#
+# 2. Install OpenTelemetry Operator:
+#    helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts
+#    helm install opentelemetry-operator open-telemetry/opentelemetry-operator \
+#      --namespace opentelemetry-operator-system --create-namespace \
+#      --set admissionWebhooks.certManager.enabled=true
+#
+# 3. Apply this kustomization:
+#    kubectl apply -k k8s/otel-operator/
+
+resources:
+  - 00-namespaces.yaml
+  - 03-instrumentation.yaml
+
+commonLabels:
+  app.kubernetes.io/managed-by: kustomize
+  app.kubernetes.io/part-of: opentelemetry-stack
+

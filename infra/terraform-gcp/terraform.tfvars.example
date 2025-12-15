@@ -1,0 +1,29 @@
+# GCP Terraform Variables
+# Copy this to terraform.tfvars and fill in your values
+
+# Required: Your GCP Project ID
+project_id = "your-gcp-project-id"
+
+# Optional: Override defaults
+region       = "europe-west2"      # London
+zone         = "europe-west2-a"
+cluster_name = "oracle-demo-cluster"
+node_count   = 3
+machine_type = "e2-standard-2"     # 2 vCPU, 8GB RAM
+disk_size_gb = 100
+
+# Resource labels for tracking
+labels = {
+  owner       = "your-name"
+  owner-email = "your-email-at-company-com"
+  project     = "oracle-otel-demo"
+  environment = "production"
+}
+
+# Alternative machine types:
+# e2-micro     - 0.25-2 vCPU, 1GB   - ~$7/month  (very small, testing only)
+# e2-small     - 0.5-2 vCPU, 2GB   - ~$14/month (small workloads)
+# e2-medium    - 1-2 vCPU, 4GB     - ~$27/month (recommended for demo)
+# e2-standard-2 - 2 vCPU, 8GB      - ~$49/month (production)
+# e2-standard-4 - 4 vCPU, 16GB     - ~$97/month (larger workloads)
+

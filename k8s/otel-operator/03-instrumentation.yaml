@@ -1,0 +1,112 @@
+# OpenTelemetry Instrumentation Resource for .NET Applications
+#
+# This resource configures the OpenTelemetry Operator to automatically inject
+# the .NET auto-instrumentation agent into annotated pods.
+#
+# The instrumentation agent will:
+# - Capture HTTP traces (incoming and outgoing)
+# - Capture database traces (including Oracle via ODP.NET)
+# - Collect metrics and logs
+# - Export telemetry to the configured OTLP endpoint
+#
+# To enable auto-instrumentation on a deployment, add this annotation:
+#   instrumentation.opentelemetry.io/inject-dotnet: "true"
+
+---
+apiVersion: opentelemetry.io/v1alpha1
+kind: Instrumentation
+metadata:
+  name: dotnet-instrumentation
+  namespace: oracle-demo
+  labels:
+    app.kubernetes.io/name: dotnet-instrumentation
+    app.kubernetes.io/part-of: opentelemetry-stack
+spec:
+  # OTLP Exporter endpoint - UPDATE THIS to point to your OTLP collector
+  # Examples:
+  #   Grafana Alloy: http://alloy.monitoring.svc.cluster.local:4317
+  exporter:
+    endpoint: http://grafana-k8s-monitoring-alloy-receiver.grafana.svc.cluster.local:4318
+  
+  # Propagators for distributed tracing context
+  propagators:
+    - tracecontext
+    - baggage
+    - b3
+  
+  # Sampler configuration
+  sampler:
+    type: parentbased_traceidratio
+    argument: "1"  # 100% sampling for demo purposes
+  
+  # .NET specific configuration
+  dotnet:
+    # Override the default image with the latest .NET auto-instrumentation agent
+    # Check for latest version at: https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation/releases
+    image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-dotnet:1.13.0
+    
+    # Resource attributes to identify this service
+    resourceRequirements:
+      limits:
+        cpu: 500m
+        memory: 128Mi
+      requests:
+        cpu: 50m
+        memory: 64Mi
+    
+    # Environment variables for .NET auto-instrumentation
+    env:
+      # ===========================================
+      # GENERAL INSTRUMENTATION SETTINGS
+      # ===========================================
+      
+      # Enable all telemetry types
+      - name: OTEL_DOTNET_AUTO_TRACES_ENABLED
+        value: "true"
+      - name: OTEL_DOTNET_AUTO_METRICS_ENABLED
+        value: "true"
+      - name: OTEL_DOTNET_AUTO_LOGS_ENABLED
+        value: "true"
+        
+      # ===========================================
+      # ORACLE INSTRUMENTATION CONFIGURATION
+      # ===========================================
+      
+      # Enable Oracle.ManagedDataAccess tracing
+      # The .NET auto-instrumentation includes SqlClient instrumentation which
+      # works with Oracle.ManagedDataAccess through ADO.NET
+      - name: OTEL_DOTNET_AUTO_TRACES_ADDITIONAL_SOURCES
+        value: "Oracle.ManagedDataAccess"
+      
+      # Enable ADO.NET instrumentation (captures Oracle queries)
+      - name: OTEL_DOTNET_AUTO_TRACES_INSTRUMENTATION_ENABLED
+        value: "true"
+      
+      # Capture SQL query text in spans (useful for debugging, disable in prod if sensitive)
+      - name: OTEL_DOTNET_AUTO_SQLCLIENT_SET_DBSTATEMENT_FOR_TEXT
+        value: "true"
+      
+      # ===========================================
+      # AZURE SERVICE BUS INSTRUMENTATION (EXPERIMENTAL)
+      # ===========================================
+      
+      # Enable experimental Azure Service Bus instrumentation
+      - name: OTEL_DOTNET_AUTO_TRACES_AZURE_EXPERIMENTAL_ENABLE_MESSAGING_INSTRUMENTATION
+        value: "true"
+      
+      # ===========================================
+      # LOG TRACE CONTEXT CORRELATION
+      # ===========================================
+      
+      # Include trace context (trace_id, span_id) in logs
+      - name: OTEL_DOTNET_AUTO_LOGS_INCLUDE_FORMATTED_MESSAGE
+        value: "true"
+      
+      # Enable console exporter for debugging (disable in production)
+      - name: OTEL_DOTNET_AUTO_TRACES_CONSOLE_EXPORTER_ENABLED
+        value: "false"
+      
+      # OTLP exporter protocol
+      - name: OTEL_EXPORTER_OTLP_PROTOCOL
+        value: "http/protobuf"
+

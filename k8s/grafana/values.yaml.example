@@ -1,0 +1,78 @@
+# Grafana K8s Monitoring Helm Values
+# Copy this to values.yaml and fill in your Grafana Cloud credentials
+#
+# Get these values from:
+#   Grafana Cloud → Connections → Kubernetes → Configure
+#   Or create an API key at: Grafana Cloud → My Account → Access Policies
+
+cluster:
+  name: YOUR_CLUSTER_NAME
+
+destinations:
+  - name: grafana-cloud-metrics
+    type: prometheus
+    url: https://prometheus-prod-XX-prod-REGION.grafana.net/api/prom/push
+    auth:
+      type: basic
+      username: "YOUR_PROMETHEUS_USER_ID"
+      password: YOUR_GRAFANA_CLOUD_API_KEY
+
+  - name: grafana-cloud-logs
+    type: loki
+    url: https://logs-prod-XXX.grafana.net/loki/api/v1/push
+    auth:
+      type: basic
+      username: "YOUR_LOKI_USER_ID"
+      password: YOUR_GRAFANA_CLOUD_API_KEY
+
+  - name: gc-otlp-endpoint
+    type: otlp
+    url: https://otlp-gateway-prod-REGION.grafana.net/otlp
+    protocol: http
+    auth:
+      type: basic
+      username: "YOUR_OTLP_USER_ID"
+      password: YOUR_GRAFANA_CLOUD_API_KEY
+    metrics:
+      enabled: true
+    logs:
+      enabled: true
+    traces:
+      enabled: true
+
+clusterMetrics:
+  enabled: true
+  opencost:
+    enabled: true
+    metricsSource: grafana-cloud-metrics
+    opencost:
+      exporter:
+        defaultClusterId: YOUR_CLUSTER_NAME
+      prometheus:
+        existingSecretName: grafana-cloud-metrics-grafana-k8s-monitoring
+        external:
+          url: https://prometheus-prod-XX-prod-REGION.grafana.net/api/prom
+  kepler:
+    enabled: true
+
+clusterEvents:
+  enabled: true
+
+nodeLogs:
+  enabled: true
+
+podLogs:
+  enabled: true
+
+alloy-logs:
+  alloy:
+    extraEnv:
+      - name: GOMEMLIMIT
+        value: "200MiB"
+
+receivers:
+  grpc:
+    enabled: true
+  http:
+    enabled: true
+

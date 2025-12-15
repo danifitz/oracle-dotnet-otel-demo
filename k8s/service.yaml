@@ -1,0 +1,46 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: oracle-demo
+  namespace: oracle-demo
+  labels:
+    app.kubernetes.io/name: oracle-demo
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: oracle-demo
+---
+# LoadBalancer service for external access (GKE-optimized)
+# This creates a GCP Network Load Balancer
+apiVersion: v1
+kind: Service
+metadata:
+  name: oracle-demo-lb
+  namespace: oracle-demo
+  labels:
+    app.kubernetes.io/name: oracle-demo
+  annotations:
+    # GKE Load Balancer annotations
+    # Use external Network Load Balancer (Layer 4)
+    cloud.google.com/l4-rbs: "enabled"
+    # Health check configuration
+    cloud.google.com/app-protocols: '{"http":"HTTP"}'
+    # Uncomment for internal load balancer (private access only)
+    # cloud.google.com/load-balancer-type: "Internal"
+spec:
+  type: LoadBalancer
+  # Uncomment to restrict external access to specific IPs
+  # loadBalancerSourceRanges:
+  #   - 0.0.0.0/0
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: oracle-demo

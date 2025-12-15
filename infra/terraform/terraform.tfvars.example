@@ -1,0 +1,16 @@
+# OCI Terraform Variables
+# Copy this to terraform.tfvars and fill in your values
+
+# Required: Your OCI Compartment OCID
+# Find it: OCI Console → Identity → Compartments → Click compartment → Copy OCID
+compartment_id = "ocid1.compartment.oc1..YOUR_COMPARTMENT_OCID"
+
+# Optional: Override defaults
+region             = "uk-london-1"
+cluster_name       = "oracle-demo-cluster"
+kubernetes_version = "v1.34.1"
+node_pool_size     = 2
+node_shape         = "VM.Standard.E3.Flex"
+node_ocpus         = 2
+node_memory_gb     = 16
+
