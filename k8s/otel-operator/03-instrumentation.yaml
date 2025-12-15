@@ -86,6 +86,14 @@ spec:
       - name: OTEL_DOTNET_AUTO_SQLCLIENT_SET_DBSTATEMENT_FOR_TEXT
         value: "true"
       
+      # Record exceptions on database spans
+      # Note: Oracle.ManagedDataAccess Activity source may not emit exception events.
+      # The auto-instrumentation wraps the activity but exception details depend on
+      # whether the Oracle driver records them. For full exception semantics, consider
+      # manual instrumentation with Activity.RecordException().
+      - name: OTEL_DOTNET_AUTO_SQLCLIENT_RECORD_EXCEPTION
+        value: "true"
+      
       # ===========================================
       # AZURE SERVICE BUS INSTRUMENTATION (EXPERIMENTAL)
       # ===========================================
